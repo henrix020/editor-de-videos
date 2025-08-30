@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ViralClip - Editor de Vídeos no Navegador</title>
+    <style>
+        :root {
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --accent: #ff416c;
+            --dark: #333;
+            --light: #f8f9fa;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+        
+        @media (min-width: 992px) {
+            .main-content {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        .upload-section {
+            background: var(--light);
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .editor-section {
+            background: var(--light);
+            padding: 25px;
+            border-radius: 10px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .upload-btn {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin: 15px 0;
+            box-shadow: 0 4px 15px rgba(106, 17, 203, 0.4);
+            border: none;
+        }
+        
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(106, 17, 203, 0.6);
+        }
+        
+        .video-preview {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        video {
+            width: 100%;
+            max-width: 100%;
+            border-radius: 10px;
+            background: #000;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .controls {
+            margin: 20px 0;
+        }
+        
+        .control-group {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            margin: 10px 0;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 5px;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        
+        .btn-success {
+            background: var(--success);
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+            color: var(--dark);
+        }
+        
+        .output-section {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            background: #e9f7ef;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 30px;
+            display: none;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #f1f1f1;
+            color: #666;
+        }
+        
+        .feature-list {
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        .feature-list li {
+            margin-bottom: 10px;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .feature-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--success);
+            font-weight: bold;
+        }
+        
+        .timer-display {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 10px 0;
+            color: var(--primary);
+        }
+        
+        .viral-tips {
+            background: #fff4e6;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .viral-tips h3 {
+            color: #e67700;
+            margin-bottom: 10px;
+        }
+        
+        .tab-container {
+            margin: 20px 0;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #ddd;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background: #f1f1f1;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+        }
+        
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background: white;
+            border-radius: 0 0 5px 5px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .instructions {
+            background: #e7f5ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .instructions h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        
+        .step-number {
+            background: var(--primary);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .step-content {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ViralClip</h1>
+            <p class="subtitle">Editor de Vídeos 100% Online - Sem instalar programas!</p>
+        </header>
+        
+        <div class="instructions">
+            <h3>📋 Como Usar Este Editor</h3>
+            
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <strong>Selecione um vídeo</strong> clicando no botão abaixo
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <strong>Use as abas</strong> para cortar, adicionar efeitos ou legendas
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <strong>Visualize o corte</strong> antes de processar
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <strong>Processe e faça download</strong> do seu vídeo editado
+                </div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="upload-section">
+                <h2>Recursos do Editor</h2>
+                <ul class="feature-list">
+                    <li>Faça upload de qualquer vídeo</li>
+                    <li>Selecione a parte mais engajante</li>
+                    <li>Adicione efeitos virais</li>
+                    <li>Processamento 100% online</li>
+                    <li>Download sem marca d'água</li>
+                    <li>Totalmente gratuito e ilimitado</li>
+                </ul>
+                
+                <div class="viral-tips">
+                    <h3>💡 Dicas para Vídeos Virais</h3>
+                    <p>• Comece com algo impactante nos primeiros 3 segundos</p>
+                    <p>• Mantenha o vídeo curto (15-60 segundos)</p>
+                    <p>• Adicione legenda para quem assistir sem som</p>
+                    <p>• Use transições dinâmicas</p>
+                </div>
+                
+                <h2>Faça upload do seu vídeo</h2>
+                <input type="file" id="videoUpload" accept="video/*" class="file-input">
+                <label for="videoUpload" class="upload-btn">Selecionar Vídeo</label>
+                <p id="fileName"></p>
+            </div>
+            
+            <div class="editor-section">
+                <h2>Editor de Vídeo</h2>
+                
+                <div class="video-preview">
+                    <video id="videoPlayer" controls></video>
+                    <div class="timer-display">
+                        <span id="currentTime">0:00</span> / <span id="totalTime">0:00</span>
+                    </div>
+                </div>
+                
+                <div class="tab-container">
+                    <div class="tabs">
+                        <div class="tab active" data-tab="cut">✂️ Cortar</div>
+                        <div class="tab" data-tab="effects">🎚️ Efeitos</div>
+                        <div class="tab" data-tab="text">📝 Legendas</div>
+                    </div>
+                    
+                    <div class="tab-content active" id="cut-tab">
+                        <div class="control-group">
+                            <label for="startTime">Tempo de Início:</label>
+                            <input type="range" id="startTime" min="0" value="0" step="0.1">
+                            <span id="startTimeValue">0.0s</span>
+                        </div>
+                        
+                        <div class="control-group">
+                            <label for="endTime">Tempo de Fim:</label>
+                            <input type="range" id="endTime" min="0" value="0" step="0.1">
+                            <span id="endTimeValue">0.0s</span>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="effects-tab">
+                        <div class="control-group">
+                            <label for="playbackRate">Velocidade:</label>
+                            <input type="range" id="playbackRate" min="0.25" max="2" value="1" step="0.25">
+                            <span id="playbackRateValue">1x</span>
+                        </div>
+                        
+                        <div class="control-group">
+                            <button id="addZoomBtn" class="btn">🔍 Efeito Zoom</button>
+                            <button id="addVignetteBtn" class="btn">🌑 Efeito Vignette</button>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="text-tab">
+                        <div class="control-group">
+                            <label for="captionText">Texto da Legenda:</label>
+                            <input type="text" id="captionText" placeholder="Digite sua legenda aqui">
+                            <button id="addCaptionBtn" class="btn">➕ Adicionar Legenda</button>
+                        </div>
+                        
+                        <div class="control-group">
+                            <label for="captionColor">Cor do Texto:</label>
+                            <input type="color" id="captionColor" value="#ffffff">
+                            
+                            <label for="captionSize">Tamanho:</label>
+                            <input type="range" id="captionSize" min="16" max="48" value="24">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button id="previewBtn" class="btn">👁️ Visualizar Corte</button>
+                    <button id="processBtn" class="btn btn-success">⚡ Processar Vídeo</button>
+                    <button id="resetBtn" class="btn btn-danger">🔄 Reiniciar</button>
+                </div>
+                
+                <div class="output-section" id="outputSection">
+                    <h3>✅ Vídeo Processado com Sucesso!</h3>
+                    <video id="outputVideo" controls></video>
+                    <br>
+                    <a id="downloadBtn" class="btn btn-success" download>📥 Baixar Vídeo</a>
+                </div>
+                
+                <div class="loading" id="loadingSection">
+                    <div class="spinner"></div>
+                    <p>Processando seu vídeo...</p>
+                    <p>Isso pode levar alguns instantes</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>ViralClip - Editor de Vídeos 100% no navegador | Sem instalação necessária | Criado diretamente no GitHub</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos do DOM
+            const videoUpload = document.getElementById('videoUpload');
+            const videoPlayer = document.getElementById('videoPlayer');
+            const startTime = document.getElementById('startTime');
+            const endTime = document.getElementById('endTime');
+            const startTimeValue = document.getElementById('startTimeValue');
+            const endTimeValue = document.getElementById('endTimeValue');
+            const currentTimeDisplay = document.getElementById('currentTime');
+            const totalTimeDisplay = document.getElementById('totalTime');
+            const previewBtn = document.getElementById('previewBtn');
+            const processBtn = document.getElementById('processBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const outputSection = document.getElementById('outputSection');
+            const outputVideo = document.getElementById('outputVideo');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const loadingSection = document.getElementById('loadingSection');
+            const fileName = document.getElementById('fileName');
+            const playbackRate = document.getElementById('playbackRate');
+            const playbackRateValue = document.getElementById('playbackRateValue');
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            let currentVideoFile = null;
+            let videoDuration = 0;
+            
+            // Configurar abas
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    
+                    // Remover classe active de todas as abas e conteúdos
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(tc => tc.classList.remove('active'));
+                    
+                    // Adicionar classe active à aba e conteúdo clicados
+                    tab.classList.add('active');
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                });
+            });
+            
+            // Evento para quando um vídeo é selecionado
+            videoUpload.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    currentVideoFile = e.target.files[0];
+                    fileName.textContent = currentVideoFile.name;
+                    
+                    const videoURL = URL.createObjectURL(currentVideoFile);
+                    videoPlayer.src = videoURL;
+                    outputVideo.src = videoURL;
+                    
+                    // Quando o vídeo estiver carregado, configurar os controles
+                    videoPlayer.onloadedmetadata = function() {
+                        videoDuration = videoPlayer.duration;
+                        startTime.max = videoDuration;
+                        endTime.max = videoDuration;
+                        endTime.value = videoDuration;
+                        
+                        startTimeValue.textContent = formatTime(0);
+                        endTimeValue.textContent = formatTime(videoDuration);
+                        totalTimeDisplay.textContent = formatTime(videoDuration);
+                    };
+                    
+                    // Atualizar o tempo atual durante a reprodução
+                    videoPlayer.ontimeupdate = function() {
+                        currentTimeDisplay.textContent = formatTime(videoPlayer.currentTime);
+                    };
+                }
+            });
+            
+            // Atualizar os valores dos tempos
+            startTime.addEventListener('input', function() {
+                startTimeValue.textContent = formatTime(startTime.value);
+                if (parseFloat(startTime.value) > parseFloat(endTime.value)) {
+                    endTime.value = startTime.value;
+                    endTimeValue.textContent = formatTime(endTime.value);
+                }
+            });
+            
+            endTime.addEventListener('input', function() {
+                endTimeValue.textContent = formatTime(endTime.value);
+                if (parseFloat(endTime.value) < parseFloat(startTime.value)) {
+                    startTime.value = endTime.value;
+                    startTimeValue.textContent = formatTime(startTime.value);
+                }
+            });
+            
+            // Controle de velocidade
+            playbackRate.addEventListener('input', function() {
+                playbackRateValue.textContent = playbackRate.value + 'x';
+                videoPlayer.playbackRate = parseFloat(playbackRate.value);
+            });
+            
+            // Visualizar prévia do corte
+            previewBtn.addEventListener('click', function() {
+                if (!currentVideoFile) {
+                    alert('Por favor, selecione um vídeo primeiro.');
+                    return;
+                }
+                
+                videoPlayer.currentTime = parseFloat(startTime.value);
+                videoPlayer.play();
+                
+                // Pausar no tempo final
+                const duration = parseFloat(endTime.value) - parseFloat(startTime.value);
+                setTimeout(function() {
+                    videoPlayer.pause();
+                }, duration * 1000);
+            });
+            
+            // Processar vídeo
+            processBtn.addEventListener('click', function() {
+                if (!currentVideoFile) {
+                    alert('Por favor, selecione um vídeo primeiro.');
+                    return;
+                }
+                
+                // Mostrar loading
+                loadingSection.style.display = 'block';
+                
+                // Simular processamento
+                setTimeout(function() {
+                    // Esconder loading
+                    loadingSection.style.display = 'none';
+                    
+                    // Mostrar que o processamento foi concluído
+                    outputSection.style.display = 'block';
+                    
+                    // Em uma implementação real, aqui usaria FFmpeg.wasm para cortar o vídeo
+                    // Por enquanto, vamos apenas simular o resultado
+                    outputVideo.src = videoPlayer.src;
+                    downloadBtn.href = videoPlayer.src;
+                    downloadBtn.download = 'video-viral.mp4';
+                    
+                    alert('Em uma implementação real, o vídeo seria processado com FFmpeg.wasm para aplicar cortes e efeitos.');
+                }, 2000);
+            });
+            
+            // Reiniciar
+            resetBtn.addEventListener('click', function() {
+                videoUpload.value = '';
+                videoPlayer.src = '';
+                outputVideo.src = '';
+                currentVideoFile = null;
+                startTime.value = 0;
+                endTime.value = 0;
+                playbackRate.value = 1;
+                playbackRateValue.textContent = '1x';
+                startTimeValue.textContent = formatTime(0);
+                endTimeValue.textContent = formatTime(0);
+                currentTimeDisplay.textContent = formatTime(0);
+                totalTimeDisplay.textContent = formatTime(0);
+                outputSection.style.display = 'none';
+                fileName.textContent = '';
+                
+                // Redefinir abas para a primeira
+                tabs.forEach((t, i) => {
+                    if (i === 0) t.classList.add('active');
+                    else t.classList.remove('active');
+                });
+                
+                tabContents.forEach((tc, i) => {
+                    if (i === 0) tc.classList.add('active');
+                    else tc.classList.remove('active');
+                });
+            });
+            
+            // Função para formatar o tempo em mm:ss
+            function formatTime(seconds) {
+                const mins = Math.floor(seconds / 60);
+                const secs = Math.floor(seconds % 60);
+                return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            }
+            
+            // Efeitos de zoom (simulado)
+            document.getElementById('addZoomBtn').addEventListener('click', function() {
+                alert('Efeito Zoom aplicado (simulado). Em implementação real, isso seria processado com FFmpeg.wasm');
+            });
+            
+            // Efeito vignette (simulado)
+            document.getElementById('addVignetteBtn').addEventListener('click', function() {
+                alert('Efeito Vignette aplicado (simulado). Em implementação real, isso seria processado com FFmpeg.wasm');
+            });
+            
+            // Adicionar legenda (simulado)
+            document.getElementById('addCaptionBtn').addEventListener('click', function() {
+                const captionText = document.getElementById('captionText').value;
+                if (captionText) {
+                    alert(`Legenda "${captionText}" adicionada (simulado). Em implementação real, isso seria processado com FFmpeg.wasm`);
+                } else {
+                    alert('Por favor, digite um texto para a legenda.');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
